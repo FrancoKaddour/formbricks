@@ -1384,6 +1384,43 @@ describe("Survey Logic", () => {
       ).toBe(false);
     });
 
+    test("doesNotEqual returns false when a single-selection matches the condition value", () => {
+      // q4 is MultipleChoiceMulti; selecting only "Option 1" yields leftValue = ["opt1"]
+      // doesNotEqual "opt1" should be false — the selection IS equal to the condition value
+      const matchingCondition: TConditionGroup = {
+        id: "group1",
+        connector: "and",
+        conditions: [
+          {
+            id: "condition1",
+            operator: "doesNotEqual",
+            leftOperand: { type: "element", value: "q4" },
+            rightOperand: { type: "static", value: "opt1" },
+          },
+        ],
+      };
+      expect(
+        evaluateLogic(mockSurvey, { ...mockData, q4: ["Option 1"] }, mockVariablesData, matchingCondition, "default")
+      ).toBe(false);
+
+      // Sanity check: doesNotEqual "opt2" should be true — the selection is NOT "opt2"
+      const nonMatchingCondition: TConditionGroup = {
+        id: "group2",
+        connector: "and",
+        conditions: [
+          {
+            id: "condition1",
+            operator: "doesNotEqual",
+            leftOperand: { type: "element", value: "q4" },
+            rightOperand: { type: "static", value: "opt2" },
+          },
+        ],
+      };
+      expect(
+        evaluateLogic(mockSurvey, { ...mockData, q4: ["Option 1"] }, mockVariablesData, nonMatchingCondition, "default")
+      ).toBe(true);
+    });
+
     test("evaluates isEmpty and isNotEmpty operators", () => {
       // Test isEmpty
       const isEmptyCondition: TConditionGroup = {
